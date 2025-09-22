@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QR Pro — VK Mini App</title>
+  <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; margin:0; padding:20px; background:#f7f7fb; color:#111 }
+    .card { max-width:720px; margin:30px auto; background:#fff; border-radius:14px; padding:20px; box-shadow:0 6px 18px rgba(15,15,20,0.06) }
+    h1 { margin:0 0 10px 0 }
+    .row { display:flex; gap:12px; align-items:center; margin-top:18px }
+    input[type=text]{ flex:1; padding:12px; border-radius:10px; border:1px solid #e6e6ee }
+    button { padding:10px 14px; border-radius:10px; border:0; background:linear-gradient(90deg,#0a84ff,#5ac8fa); color:white; cursor:pointer }
+    #qrcode { margin-top:20px; display:flex; justify-content:center }
+    .small{ font-size:13px; color:#666 }
+    .donate { margin-top:14px; display:flex; gap:8px; flex-wrap:wrap }
+    #ad-block { margin-top:20px; display:none; text-align:center }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>QR Pro</h1>
+    <p class="small">Мини-приложение для генерации и сканирования QR-кодов во ВКонтакте</p>
+
+    <div class="row">
+      <input id="text" type="text" placeholder="Введите текст или ссылку" value="https://vk.com">
+      <button id="generate">Создать QR</button>
+    </div>
+
+    <div id="qrcode"></div>
+
+    <div class="row">
+      <button id="scan">Сканировать</button>
+      <button id="exit">Выход</button>
+    </div>
+
+    <div class="donate">
+      <button id="donate">Донат (VK Pay)</button>
+    </div>
+
+    <!-- Блок рекламы -->
+    <div id="ad-block">
+      <iframe src="https://via.placeholder.com/468x60?text=Здесь+будет+реклама"
+              style="border:0;width:468px;height:60px;"></iframe>
+    </div>
+  </div>
+
+  <script>
+    // Инициализация VK Bridge
+    vkBridge.send('VKWebAppInit');
+
+    // Генерация QR
+    const qrc = document.getElementById('qrcode');
+    let qr;
+    function clearQr() { qrc.innerHTML = ''; qr = null }
+
+    document.getElementById('generate').addEventListener('click', () => {
+      const text = document.getElementById('text').value || '';
+      if (!text) { alert('Введите текст'); return }
+      clearQr();
+      qr = new QRCode(qrc, { text, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.H });
+
+      // Показ рекламы после генерации
+      document.getElementById('ad-block').style.display = 'block';
+    });
+
+    // Сканирование (демо через выбор фото)
+    document.getElementById('scan').addEventListener('click', () => {
+      vkBridge.send('VKWebAppGetPhoto').then(data => {
+        console.log("Фото выбрано:", data);
+        alert("Здесь можно подключить библиотеку для распознавания QR с фото");
+      }).catch(err => console.error(err));
+    });
+
+    // Выход
+    document.getElementById('exit').addEventListener('click', () => {
+      vkBridge.send("VKWebAppClose", { status: "success" });
+    });
+
+    // Донат (VK Pay форма — пока заглушка)
+    document.getElementById('donate').addEventListener('click', () => {
+      alert("Здесь будет форма VK Pay (надо вставить app_id из консоли разработчика VK).");
+    });
+  </script>
+</body>
+</html>
